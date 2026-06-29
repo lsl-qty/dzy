@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=1.5">
+  <title>李松岭购物网 · 前端演示系统</title>
+  <style>
+    /* ========== 全局样式 & CSS变量 - 活力配色版 ========== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+    :root {
+      --primary: #ff3b30; /* 更明亮的红色 */
+      --primary-light: #ff6b6b;
+      --primary-dark: #d63027;
+      --bg: linear-gradient(135deg, #fff5f5 0%, #fffaf0 100%); /* 暖调渐变背景 */
+      --card: #ffffff;
+      --card-hover: #fffbfb;
+      --text: #1d1d1f;
+      --text-secondary: #6e6e73;
+      --border: #f0e6e6; /* 暖色调边框 */
+      --shadow: 0 4px 16px rgba(255, 59, 48, 0.06); /* 红色系阴影 */
+      --radius: 16px;
+      --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    body {
+      background: var(--bg);
+      background-attachment: fixed; /* 背景固定不滚动 */
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      margin: 0;
+    }
+    /* 学号姓名展示条 - 活力版 */
+    .student-badge {
+      background: linear-gradient(90deg, #1d1d1f 0%, #3a3a3c 100%);
+      backdrop-filter: blur(10px);
+      color: white;
+      width: 100%;
+      text-align: center;
+      padding: 0.7rem 1rem;
+      font-size: 0.95rem;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .student-badge span {
+      background: var(--primary);
+      padding: 0.25rem 1.2rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      box-shadow: 0 2px 6px rgba(255, 59, 48, 0.3);
+    }
+    .app-container {
+      width: 100%;
+      background: transparent; /* 容器背景透明，显示页面渐变 */
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border-radius: 0;
+      overflow-y: auto;
+    }
+    /* 桌面端全屏优化 */
+    @media (min-width: 500px) {
+      .app-container {
+        border-radius: 0;
+        margin: 0;
+        min-height: 100vh;
+        max-height: none;
+      }
+      .page {
+        max-width: 1200px;
+        margin: 0 auto;
+        width: 100%;
+      }
+    }
+
+    /* 页面切换动画 */
+    .page {
+      display: none;
+      padding: 1.5rem;
+      flex: 1;
+      animation: fadeIn 0.3s ease;
+    }
+    .page.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0.6; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 底部导航栏 - 活力版 */
+    .bottom-nav {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      background: rgba(255,255,255,0.98);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 0.7rem 0.2rem;
+      margin-top: auto;
+      position: sticky;
+      bottom: 0;
+      box-shadow: 0 -2px 12px rgba(255, 59, 48, 0.05);
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+      background: none;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 12px;
+      font-weight: 500;
+    }
+    .nav-item.active {
+      color: var(--primary);
+      font-weight: 600;
+      background: rgba(255, 59, 48, 0.08);
+    }
+    .nav-icon {
+      font-size: 1.5rem;
+      margin-bottom: 3px;
+    }
+
+    /* 通用组件 - 活力版 */
+    button {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.4rem;
+      border-radius: 30px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      font-size: 0.95rem;
+      box-shadow: 0 4px 12px rgba(255, 59, 48, 0.25);
+    }
+    button.secondary {
+      background: white;
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    button:hover {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(255, 59, 48, 0.3);
+    }
+    button.secondary:hover {
+      background: #fff5f5;
+      box-shadow: 0 4px 12px rgba(255, 59, 48, 0.1);
+    }
+    input {
+      width: 100%;
+      padding: 0.9rem 1.2rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 1rem;
+      margin: 0.5rem 0 1.2rem;
+      background: white;
+      transition: var(--transition);
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(255, 59, 48, 0.1);
+    }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.2rem;
+      margin: 1rem 0;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255,255,255,0.8);
+      transition: var(--transition);
+    }
+    .card:hover {
+      background: var(--card-hover);
+      box-shadow: 0 6px 20px rgba(255, 59, 48, 0.08);
+    }
+    .price {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* ===== 轮播图样式 - 纯图片模式 ===== */
+    .carousel-wrapper {
+      position: relative;
+      margin: 1rem 0 1.5rem;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+    }
+    .carousel {
+      display: flex;
+      overflow-x: auto;
+      gap: 0; /* 单图模式移除间隙 */
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+      padding: 0;
+    }
+    .carousel::-webkit-scrollbar {
+      display: none;
+    }
+    .carousel-item {
+      min-width: 100%; /* 强制单张显示 */
+      height: 220px; /* 基础高度 */
+      border-radius: 0;
+      position: relative;
+      scroll-snap-align: center;
+      cursor: pointer;
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+    .carousel-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+    .carousel-item:active {
+      transform: scale(0.98);
+    }
+    /* 轮播图响应式高度 */
+    @media (min-width: 768px) {
+      .carousel-item {
+        height: 280px;
+      }
+    }
+    @media (min-width: 1024px) {
+      .carousel-item {
+        height: 320px;
+      }
+    }
+    /* 轮播指示器 - 活力版 */
+    .carousel-dots {
+      display: flex;
+      justify-content: center;
+      gap: 0.8rem;
+      margin-top: 1rem;
+      position: absolute;
+      bottom: 1.2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(4px);
+      padding: 0.5rem 1.2rem;
+      border-radius: 20px;
+      z-index: 3;
+    }
+    .carousel-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.6);
+      transition: var(--transition);
+      cursor: pointer;
+    }
+    .carousel-dot.active {
+      background: var(--primary);
+      width: 32px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(255, 59, 48, 0.4);
+    }
+
+    /* 专区标题 - 活力版 */
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 1.8rem 0 1rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 2px solid var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      transition: color 0.2s;
+      color: #1d1d1f;
+    }
+    .section-title:hover {
+      color: var(--primary);
+    }
+    .section-arrow {
+      font-size: 1rem;
+      margin-left: auto;
+      transition: transform 0.2s;
+    }
+    .section-title:hover .section-arrow {
+      transform: translateX(4px);
+    }
+
+    /* 搜索框 - 活力版 */
+    .search-box {
+      display: flex;
+      gap: 0.8rem;
+      margin: 1rem 0;
+    }
+    .search-box input {
+      margin: 0;
+      flex: 1;
+      box-shadow: 0 2px 8px rgba(255, 59, 48, 0.05);
+    }
+    .search-box button {
+      padding: 0.75rem 1.2rem;
+    }
+
+    /* 分类导航 - 活力版 */
+    .category-row {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+      margin: 0.8rem 0 1.5rem;
+    }
+    .category-tag {
+      background: white;
+      padding: 0.55rem 1.3rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 2px 6px rgba(255, 59, 48, 0.05);
+      border: 1px solid var(--border);
+    }
+    .category-tag.active {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(255, 59, 48, 0.25);
+      border: none;
+    }
+    .category-tag:hover:not(.active) {
+      background: #fff5f5;
+      transform: translateY(-1px);
+    }
+
+    /* 商品网格 - 优化间距 */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 1.5rem;
+    }
+    .product-card {
+      background: white;
+      border-radius: 16px;
+      padding: 1.2rem;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: var(--transition);
+      border: 1px solid rgba(255,255,255,0.8);
+    }
+    .product-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 28px rgba(255, 59, 48, 0.12);
+    }
+    .product-img {
+      width: 100%;
+      height: 140px;
+      background: #fff5f5;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 0.8rem;
+    }
+    .product-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .product-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 0.4rem;
+      height: 2.6em;
+      overflow: hidden;
+    }
+    .product-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: 10px;
+      margin-bottom: 0.5rem;
+    }
+    .tag-new { background: #f3e8ff; color: #7e22ce; }
+    .tag-hot { background: #ffe4e6; color: #dc2626; }
+    .tag-digital { background: #dbeafe; color: #2563eb; }
+
+    .back-btn {
+      margin-bottom: 1rem;
+      display: inline-block;
+    }
+
+    /* 桌面端购物车和详情页优化 */
+    @media (min-width: 768px) {
+      .product-detail-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3rem;
+        align-items: start;
+      }
+      .cart-item-container {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 1.5rem;
+        align-items: center;
+      }
+    }
+
+    /* 商品详情页图片 */
+    .detail-product-img {
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    }
+    .detail-product-img img {
+      width: 100%;
+      height: auto;
+      max-height: 400px;
+      object-fit: contain;
+    }
+
+    /* 购物车商品图片 */
+    .cart-product-img {
+      width: 60px;
+      height: 60px;
+      border-radius: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .cart-product-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  </style>
+</head>
+<body>
+<div class="student-badge">
+  📌 学号：24215220117 · 姓名：李松岭 <span>前端购物系统</span>
+</div>
+<div class="app-container" id="appContainer">
+  <!-- ========== 所有页面容器 ========== -->
+  <div id="homePage" class="page active"></div>
+  <div id="loginPage" class="page"></div>
+  <div id="registerPage" class="page"></div>
+  <div id="detailPage" class="page"></div>
+  <div id="cartPage" class="page"></div>
+  <div id="orderPage" class="page"></div>
+  <div id="checkoutPage" class="page"></div>
+  <div id="profilePage" class="page"></div>
+  <div id="zonePage" class="page"></div>
+
+  <!-- 底部导航栏 -->
+  <div class="bottom-nav" id="bottomNav">
+    <button class="nav-item active" data-page="home"><span class="nav-icon">🏠</span>首页</button>
+    <button class="nav-item" data-page="cart"><span class="nav-icon">🛒</span>购物车</button>
+    <button class="nav-item" data-page="profile"><span class="nav-icon">👤</span>我的</button>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ========== 轮播图数据 - 已填入你提供的URL ==========
+    const carouselData = [
+      {
+        id: 'new',
+        imageUrl: 'https://ts2.tc.mm.bing.net/th/id/OIP-C.akT1cYXY3GBVFRqOUlNAEgHaDN?cb=thfc1falcon2&rs=1&pid=ImgDetMain&o=7&rm=3'
+      },
+      {
+        id: 'hot',
+        imageUrl: 'https://pic.pngsucai.com/00/90/10/585de9164948085b.webp'
+      },
+      {
+        id: 'digital',
+        imageUrl: 'https://img.redocn.com/sheji/20151102/shumakuanghuanjiebanner_5229225.jpg'
+      }
+    ];
+
+    // ========== 商品数据 - 已填入你提供的URL ==========
+    const products = [
+      // 新品首发
+      { 
+        id: 1, 
+        name: "智能手表Pro", 
+        price: 599, 
+        imageUrl: "https://img14.360buyimg.com/pop/jfs/t1/213661/15/22131/66598/63492194Efe8a694e/ac7c21ebeeeda10d.png",
+        category: "数码", 
+        zone: "new", 
+        desc: "全新上市，健康监测升级" 
+      },
+      { 
+        id: 2, 
+        name: "轻薄羽绒服", 
+        price: 399, 
+        imageUrl: "https://qnam.smzdm.com/202411/19/673c382178d3d4644.png_e1080.jpg",
+        category: "生活", 
+        zone: "new", 
+        desc: "2026新款，超轻保暖" 
+      },
+      { 
+        id: 3, 
+        name: "折叠屏手机", 
+        price: 4999, 
+        imageUrl: "https://n.sinaimg.cn/sinakd2020918s/211/w2048h1363/20200918/7a89-izeysca3329992.jpg",
+        category: "数码", 
+        zone: "new", 
+        desc: "最新折叠技术，震撼上市" 
+      },
+      { 
+        id: 4, 
+        name: "有机绿茶礼盒", 
+        price: 168, 
+        imageUrl: "https://img.alicdn.com/i3/2338561529/O1CN01f8JkV21NAKMbG4vV9_!!2338561529.jpg",
+        category: "生活", 
+        zone: "new", 
+        desc: "春季新茶，送礼佳品" 
+      },
+      // 限时特惠
+      { 
+        id: 5, 
+        name: "无线降噪耳机", 
+        price: 199, 
+        imageUrl: "https://y.zdmimg.com/201808/31/5b88a354874d16391.jpg_e1080.jpg",
+        category: "数码", 
+        zone: "hot", 
+        desc: "主动降噪，限时直降100" 
+      },
+      { 
+        id: 6, 
+        name: "运动跑鞋", 
+        price: 299, 
+        imageUrl: "https://qnam.smzdm.com/202502/11/67aabe6e7e87d231.png_e1080.jpg",
+        category: "运动", 
+        zone: "hot", 
+        desc: "轻盈透气，今日特价" 
+      },
+      { 
+        id: 7, 
+        name: "保温咖啡杯", 
+        price: 59, 
+        imageUrl: "https://cbu01.alicdn.com/img/ibank/O1CN01OvloZh1i2BMWkUOUr_!!2951564354-0-cib.jpg",
+        category: "生活", 
+        zone: "hot", 
+        desc: "316不锈钢，特惠抢购" 
+      },
+      { 
+        id: 8, 
+        name: "瑜伽垫套装", 
+        price: 89, 
+        imageUrl: "https://pic4.zhimg.com/v2-671a8ce5709d88d263aec373b16ec1d7_r.jpg?source=1940ef5c",
+        category: "运动", 
+        zone: "hot", 
+        desc: "加厚防滑，限时五折" 
+      },
+      // 数码狂欢
+      { 
+        id: 9, 
+        name: "机械键盘RGB", 
+        price: 259, 
+        imageUrl: "https://am.zdmimg.com/202510/22/68f82f90ead5b6109.png_e1080.jpg",
+        category: "数码", 
+        zone: "digital", 
+        desc: "青轴手感，电竞必备" 
+      },
+      { 
+        id: 10, 
+        name: "无线鼠标", 
+        price: 129, 
+        imageUrl: "https://y.zdmimg.com/202412/29/67715a5abbdfe273.jpg_d250.jpg",
+        category: "数码", 
+        zone: "digital", 
+        desc: "静音设计，长续航" 
+      },
+      { 
+        id: 11, 
+        name: "平板电脑", 
+        price: 1899, 
+        imageUrl: "https://rs-channel.huanqiucdn.cn/imageDir/199e484ea604c55080d5334a9e5a0306u5.jpg",
+        category: "数码", 
+        zone: "digital", 
+        desc: "学习办公，高清大屏" 
+      },
+      { 
+        id: 12, 
+        name: "蓝牙音箱", 
+        price: 399, 
+        imageUrl: "https://qnam.smzdm.com/202312/19/65812434d6a0d4712.jpg_e1080.jpg",
+        category: "数码", 
+        zone: "digital", 
+        desc: "360°环绕音效" 
+      }
+    ];
+
+    const zones = {
+      new: { title: "🆕 新品首发", icon: "✨" },
+      hot: { title: "🔥 限时特惠", icon: "⏰" },
+      digital: { title: "💻 数码狂欢", icon: "🎮" }
+    };
+
+    // ========== 全局状态 ==========
+    let currentUser = null;
+    let cart = [];
+    let currentDetailProductId = null;
+    let currentZone = null;
+    let carouselAutoPlayTimer = null; // 轮播图自动播放定时器
+
+    const pages = {
+      home: document.getElementById('homePage'),
+      login: document.getElementById('loginPage'),
+      register: document.getElementById('registerPage'),
+      detail: document.getElementById('detailPage'),
+      cart: document.getElementById('cartPage'),
+      order: document.getElementById('orderPage'),
+      checkout: document.getElementById('checkoutPage'),
+      profile: document.getElementById('profilePage'),
+      zone: document.getElementById('zonePage')
+    };
+
+    // ========== 工具函数 ==========
+    function showPage(pageId) {
+      // 切换页面时清除轮播图自动播放定时器
+      if (carouselAutoPlayTimer) {
+        clearInterval(carouselAutoPlayTimer);
+        carouselAutoPlayTimer = null;
+      }
+      
+      Object.values(pages).forEach(p => p.classList.remove('active'));
+      if (pages[pageId]) {
+        pages[pageId].classList.add('active');
+      }
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const btnPage = btn.dataset.page;
+        btn.classList.remove('active');
+        if (btnPage === pageId) btn.classList.add('active');
+        if (['detail', 'zone'].includes(pageId) && btnPage === 'home') btn.classList.add('active');
+        if (['order', 'checkout'].includes(pageId) && btnPage === 'cart') btn.classList.add('active');
+      });
+      renderPageContent(pageId);
+    }
+
+    function saveCartToStorage() {
+      localStorage.setItem('shop_cart', JSON.stringify(cart));
+    }
+    function saveUserToStorage() {
+      if (currentUser) {
+        localStorage.setItem('shop_user', JSON.stringify(currentUser));
+      } else {
+        localStorage.removeItem('shop_user');
+      }
+    }
+    function loadFromStorage() {
+      const savedCart = localStorage.getItem('shop_cart');
+      if (savedCart) {
+        try { cart = JSON.parse(savedCart); } catch(e) { cart = []; }
+      }
+      const savedUser = localStorage.getItem('registered_user');
+      if (savedUser) {
+        try { currentUser = JSON.parse(savedUser); } catch(e) { currentUser = null; }
+      }
+    }
+
+    function getProductById(id) {
+      return products.find(p => p.id === id);
+    }
+
+    function getProductsByZone(zoneName) {
+      return products.filter(p => p.zone === zoneName);
+    }
+
+    function renderProductCards(productList) {
+      if (productList.length === 0) {
+        return '<p style="text-align:center; color:gray; padding:3rem;">暂无商品</p>';
+      }
+      return `<div class="product-grid">${productList.map(p => {
+        let tagClass = '', tagText = '';
+        if (p.zone === 'new') { tagClass = 'tag-new'; tagText = '新品'; }
+        else if (p.zone === 'hot') { tagClass = 'tag-hot'; tagText = '特惠'; }
+        else if (p.zone === 'digital') { tagClass = 'tag-digital'; tagText = '数码'; }
+        return `
+          <div class="product-card" data-product-id="${p.id}">
+            <div class="product-img">
+              <img src="${p.imageUrl}" alt="${p.name}" loading="lazy">
+            </div>
+            <span class="product-tag ${tagClass}">${tagText}</span>
+            <div class="product-name">${p.name}</div>
+            <div class="price">¥${p.price}</div>
+          </div>
+        `;
+      }).join('')}</div>`;
+    }
+
+    function bindProductClick(containerSelector) {
+      const container = document.querySelector(containerSelector);
+      if (!container) return;
+      container.querySelectorAll('.product-card').forEach(card => {
+        card.addEventListener('click', function(e) {
+          const productId = parseInt(this.dataset.productId);
+          if (productId) {
+            currentDetailProductId = productId;
+            showPage('detail');
+          }
+        });
+      });
+    }
+
+    // ========== 轮播图自动播放功能 ==========
+    function startCarouselAutoPlay(carousel, dots, interval = 3500) {
+      // 先清除已有的定时器
+      if (carouselAutoPlayTimer) {
+        clearInterval(carouselAutoPlayTimer);
+      }
+      
+      let currentIndex = 0;
+      const totalItems = carousel.querySelectorAll('.carousel-item').length;
+      
+      carouselAutoPlayTimer = setInterval(() => {
+        currentIndex = (currentIndex + 1) % totalItems;
+        const scrollWidth = carousel.clientWidth; // 单图模式下滚动距离等于容器宽度
+        carousel.scrollTo({ left: currentIndex * scrollWidth, behavior: 'smooth' });
+        
+        // 更新指示器
+        dots.forEach((dot, i) => {
+          dot.classList.toggle('active', i === currentIndex);
+        });
+      }, interval);
+      
+      // 用户手动滚动时重置自动播放
+      carousel.addEventListener('scroll', () => {
+        clearInterval(carouselAutoPlayTimer);
+        // 计算当前激活的索引
+        const scrollLeft = carousel.scrollLeft;
+        const scrollWidth = carousel.clientWidth;
+        currentIndex = Math.round(scrollLeft / scrollWidth);
+        // 更新指示器
+        dots.forEach((dot, i) => {
+          dot.classList.toggle('active', i === currentIndex);
+        });
+        // 重新启动自动播放
+        startCarouselAutoPlay(carousel, dots, interval);
+      }, { once: true });
+    }
+
+    // ========== 页面渲染 ==========
+    function renderPageContent(pageId) {
+      switch(pageId) {
+        case 'home': renderHomePage(); break;
+        case 'login': renderLoginPage(); break;
+        case 'register': renderRegisterPage(); break;
+        case 'detail': renderDetailPage(); break;
+        case 'cart': renderCartPage(); break;
+        case 'order': renderOrderPage(); break;
+        case 'checkout': renderCheckoutPage(); break;
+        case 'profile': renderProfilePage(); break;
+        case 'zone': renderZonePage(); break;
+        default: break;
+      }
+    }
+
+    // ----------------- 首页 -----------------
+    function renderHomePage() {
+      let html = `
+        <div class="search-box">
+          <input type="text" placeholder="搜索商品名称..." id="homeSearchInput" style="margin:0;">
+          <button id="searchBtn" style="padding:0.7rem 1.2rem;">🔍</button>
+        </div>
+
+        <div class="carousel-wrapper">
+          <div class="carousel" id="homeCarousel">
+            ${carouselData.map(item => `
+              <div class="carousel-item" data-zone="${item.id}">
+                <img src="${item.imageUrl}" alt="${zones[item.id].title}">
+              </div>
+            `).join('')}
+          </div>
+          <div class="carousel-dots" id="carouselDots">
+            ${carouselData.map((_, index) => `
+              <span class="carousel-dot ${index === 0 ? 'active' : ''}" data-index="${index}"></span>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="category-row" id="categoryFilters">
+          <span class="category-tag active" data-category="all">全部</span>
+          <span class="category-tag" data-category="数码">数码</span>
+          <span class="category-tag" data-category="运动">运动</span>
+          <span class="category-tag" data-category="生活">生活</span>
+        </div>
+
+        <div class="section-title" data-zone="new">
+          🆕 新品首发 <span class="section-arrow">查看全部 ›</span>
+        </div>
+        <div id="newZonePreview"></div>
+
+        <div class="section-title" data-zone="hot">
+          🔥 限时特惠 <span class="section-arrow">查看全部 ›</span>
+        </div>
+        <div id="hotZonePreview"></div>
+
+        <div class="section-title" data-zone="digital">
+          💻 数码狂欢 <span class="section-arrow">查看全部 ›</span>
+        </div>
+        <div id="digitalZonePreview"></div>
+      `;
+      pages.home.innerHTML = html;
+
+      function renderZonePreview(zoneName, containerId) {
+        const zoneProducts = getProductsByZone(zoneName).slice(0, 4);
+        const container = document.getElementById(containerId);
+        if (container) {
+          container.innerHTML = renderProductCards(zoneProducts);
+          bindProductClick(`#${containerId}`);
+        }
+      }
+      renderZonePreview('new', 'newZonePreview');
+      renderZonePreview('hot', 'hotZonePreview');
+      renderZonePreview('digital', 'digitalZonePreview');
+
+      const carousel = document.getElementById('homeCarousel');
+      const dots = document.querySelectorAll('#carouselDots .carousel-dot');
+      
+      if (carousel && dots.length > 0) {
+        // 点击小圆点切换轮播图
+        dots.forEach(dot => {
+          dot.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const index = parseInt(this.dataset.index);
+            const scrollWidth = carousel.clientWidth;
+            carousel.scrollTo({ left: index * scrollWidth, behavior: 'smooth' });
+            
+            // 更新指示器状态
+            dots.forEach(d => d.classList.remove('active'));
+            this.classList.add('active');
+          });
+        });
+
+        // 启动自动播放（3.5秒切换一次，更舒适的速度）
+        startCarouselAutoPlay(carousel, dots, 3500);
+      }
+
+      document.querySelectorAll('.carousel-item').forEach(item => {
+        item.addEventListener('click', function(e) {
+          const zone = this.dataset.zone;
+          if (zone && zones[zone]) {
+            currentZone = zone;
+            showPage('zone');
+          }
+        });
+      });
+
+      document.querySelectorAll('.section-title').forEach(title => {
+        title.addEventListener('click', function() {
+          const zone = this.dataset.zone;
+          if (zone && zones[zone]) {
+            currentZone = zone;
+            showPage('zone');
+          }
+        });
+      });
+
+      document.querySelectorAll('#categoryFilters .category-tag').forEach(tag => {
+        tag.addEventListener('click', function() {
+          document.querySelectorAll('#categoryFilters .category-tag').forEach(t => t.classList.remove('active'));
+          this.classList.add('active');
+          filterHomeProducts(this.dataset.category);
+        });
+      });
+
+      const searchInput = document.getElementById('homeSearchInput');
+      const searchBtn = document.getElementById('searchBtn');
+      if (searchBtn && searchInput) {
+        searchBtn.addEventListener('click', () => {
+          const activeCategory = document.querySelector('#categoryFilters .category-tag.active')?.dataset.category || 'all';
+          filterHomeProducts(activeCategory, searchInput.value.trim());
+        });
+        searchInput.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') {
+            const activeCategory = document.querySelector('#categoryFilters .category-tag.active')?.dataset.category || 'all';
+            filterHomeProducts(activeCategory, searchInput.value.trim());
+          }
+        });
+      }
+    }
+
+    function filterHomeProducts(category = 'all', keyword = '') {
+      let filtered = products;
+      if (category !== 'all') {
+        filtered = filtered.filter(p => p.category === category);
+      }
+      if (keyword !== '') {
+        const kw = keyword.toLowerCase();
+        filtered = filtered.filter(p => p.name.toLowerCase().includes(kw) || p.category.toLowerCase().includes(kw));
+      }
+      ['new', 'hot', 'digital'].forEach(zoneName => {
+        const containerId = zoneName === 'new' ? 'newZonePreview' : (zoneName === 'hot' ? 'hotZonePreview' : 'digitalZonePreview');
+        const zoneFiltered = filtered.filter(p => p.zone === zoneName).slice(0, 4);
+        const container = document.getElementById(containerId);
+        if (container) {
+          container.innerHTML = renderProductCards(zoneFiltered);
+          bindProductClick(`#${containerId}`);
+        }
+      });
+    }
+
+    // ----------------- 专区展示页 -----------------
+    function renderZonePage() {
+      if (!currentZone || !zones[currentZone]) {
+        showPage('home');
+        return;
+      }
+      const zoneInfo = zones[currentZone];
+      const zoneProducts = getProductsByZone(currentZone);
+      
+      let html = `
+        <button class="secondary back-btn" id="backFromZone">← 返回首页</button>
+        <h2 style="margin:0.5rem 0;">${zoneInfo.title}</h2>
+        <p style="color:gray; margin-bottom:1.5rem;">共 ${zoneProducts.length} 件商品</p>
+        <div id="zoneProductGrid"></div>
+      `;
+      pages.zone.innerHTML = html;
+      
+      document.getElementById('backFromZone').addEventListener('click', () => {
+        currentZone = null;
+        showPage('home');
+      });
+      
+      const grid = document.getElementById('zoneProductGrid');
+      if (grid) {
+        grid.innerHTML = renderProductCards(zoneProducts);
+        bindProductClick('#zoneProductGrid');
+      }
+    }
+
+    // ----------------- 登录页 -----------------
+    function renderLoginPage() {
+      pages.login.innerHTML = `
+        <div style="max-width: 400px; margin: 0 auto;">
+          <h2>🔐 登录</h2>
+          <div class="card">
+            <label>用户名</label>
+            <input type="text" id="loginUsername" placeholder="输入用户名" autocomplete="off">
+            <label>密码</label>
+            <input type="password" id="loginPassword" placeholder="至少6位">
+            <button id="loginBtn" style="width:100%; margin-top:0.5rem;">登录</button>
+            <p style="margin-top:1rem;">还没有账号？<a href="#" id="goRegisterLink">去注册</a></p>
+          </div>
+          <div id="loginError" style="color:red; margin-top:0.5rem;"></div>
+        </div>
+      `;
+      document.getElementById('loginBtn').addEventListener('click', () => {
+        const username = document.getElementById('loginUsername').value.trim();
+        const password = document.getElementById('loginPassword').value.trim();
+        const errorDiv = document.getElementById('loginError');
+        if (!username || password.length < 6) {
+          errorDiv.textContent = '用户名不能为空，密码至少6位';
+          return;
+        }
+        const storedUser = localStorage.getItem('registered_user');
+        if (storedUser) {
+          const reg = JSON.parse(storedUser);
+          if (reg.username === username && reg.password === password) {
+            currentUser = { username: reg.username, email: reg.email };
+            saveUserToStorage();
+            showPage('home');
+          } else {
+            errorDiv.textContent = '用户名或密码错误';
+          }
+        } else {
+          errorDiv.textContent = '无注册用户，请先注册';
+        }
+      });
+      document.getElementById('goRegisterLink').addEventListener('click', (e) => {
+        e.preventDefault();
+        showPage('register');
+      });
+    }
+
+    // ----------------- 注册页 -----------------
+    function renderRegisterPage() {
+      pages.register.innerHTML = `
+        <div style="max-width: 400px; margin: 0 auto;">
+          <h2>📝 注册</h2>
+          <div class="card">
+            <label>用户名 (字母开头，4-10位)</label>
+            <input type="text" id="regUsername" placeholder="例如：user123">
+            <label>邮箱</label>
+            <input type="email" id="regEmail" placeholder="example@mail.com">
+            <label>密码 (至少6位)</label>
+            <input type="password" id="regPassword" placeholder="至少6位">
+            <button id="registerBtn" style="width:100%;">注册</button>
+            <p style="margin-top:0.8rem;"><a href="#" id="goLoginLink">已有账号？去登录</a></p>
+          </div>
+          <div id="regError" style="color:red;"></div>
+        </div>
+      `;
+      document.getElementById('registerBtn').addEventListener('click', () => {
+        const username = document.getElementById('regUsername').value.trim();
+        const email = document.getElementById('regEmail').value.trim();
+        const password = document.getElementById('regPassword').value.trim();
+        const errorDiv = document.getElementById('regError');
+        const usernameRegex = /^[a-zA-Z][a-zA-Z0-9]{3,9}$/;
+        if (!usernameRegex.test(username)) {
+          errorDiv.textContent = '用户名需字母开头，4-10位字符';
+          return;
+        }
+        if (!email.includes('@') || !email.includes('.')) {
+          errorDiv.textContent = '邮箱格式不正确';
+          return;
+        }
+        if (password.length < 6) {
+          errorDiv.textContent = '密码至少6位';
+          return;
+        }
+        localStorage.setItem('registered_user', JSON.stringify({ username, email, password }));
+        alert('注册成功！请登录');
+        showPage('login');
+      });
+      document.getElementById('goLoginLink').addEventListener('click', (e) => {
+        e.preventDefault();
+        showPage('login');
+      });
+    }
+
+    // ----------------- 商品详情页 -----------------
+    function renderDetailPage() {
+      const product = getProductById(currentDetailProductId);
+      if (!product) {
+        pages.detail.innerHTML = `<p>商品不存在</p><button class="secondary back-btn" id="backFromDetail">← 返回首页</button>`;
+        document.getElementById('backFromDetail')?.addEventListener('click', () => showPage('home'));
+        return;
+      }
+      let zoneBadge = '';
+      if (product.zone === 'new') zoneBadge = '<span class="product-tag tag-new">新品首发</span>';
+      else if (product.zone === 'hot') zoneBadge = '<span class="product-tag tag-hot">限时特惠</span>';
+      else if (product.zone === 'digital') zoneBadge = '<span class="product-tag tag-digital">数码狂欢</span>';
+      
+      pages.detail.innerHTML = `
+        <button class="secondary back-btn" id="backFromDetail">← 返回</button>
+        <div class="card product-detail-container">
+          <div class="detail-product-img">
+            <img src="${product.imageUrl}" alt="${product.name}">
+          </div>
+          <div>
+            ${zoneBadge}
+            <h2 style="font-size:1.8rem; margin:0.5rem 0;">${product.name}</h2>
+            <div class="price" style="font-size:2.5rem; margin:1rem 0;">¥${product.price}</div>
+            <p style="color:gray; margin:1rem 0; font-size:1.1rem;">${product.desc}</p>
+            <p style="color:var(--text-secondary); margin-bottom:2rem;">分类：${product.category}</p>
+            <button id="addToCartFromDetail" style="width:100%; padding:1rem; font-size:1.1rem;">加入购物车</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('backFromDetail').addEventListener('click', () => {
+        showPage('home');
+      });
+      document.getElementById('addToCartFromDetail').addEventListener('click', () => {
+        const existing = cart.find(item => item.productId === product.id);
+        if (existing) {
+          existing.quantity += 1;
+        } else {
+          cart.push({ productId: product.id, quantity: 1 });
+        }
+        saveCartToStorage();
+        alert(`已添加 ${product.name} 到购物车`);
+      });
+    }
+
+    // ----------------- 购物车页 -----------------
+    function renderCartPage() {
+      const cartItems = cart.map(item => {
+        const product = getProductById(item.productId);
+        return { ...item, product };
+      }).filter(item => item.product);
+      
+      let html = `<h2>🛒 购物车</h2>`;
+      if (cartItems.length === 0) {
+        html += `<div class="card"><p>购物车是空的，去首页逛逛吧～</p></div>`;
+      } else {
+        html += cartItems.map(item => `
+          <div class="card cart-item-container">
+            <span style="display:flex; align-items:center; gap:1rem;">
+              <div class="cart-product-img">
+                <img src="${item.product.imageUrl}" alt="${item.product.name}">
+              </div>
+              <span><strong style="font-size:1.1rem;">${item.product.name}</strong><br><small>¥${item.product.price} x ${item.quantity}</small></span>
+            </span>
+            <div style="display:flex; gap:0.5rem; align-items:center; justify-content:flex-end;">
+              <button class="secondary qty-btn" data-product-id="${item.productId}" data-action="minus" style="padding:0.4rem 0.8rem; font-size:1rem;">-</button>
+              <span style="font-size:1.1rem; min-width:30px; text-align:center;">${item.quantity}</span>
+              <button class="secondary qty-btn" data-product-id="${item.productId}" data-action="plus" style="padding:0.4rem 0.8rem; font-size:1rem;">+</button>
+              <button class="secondary remove-cart-item" data-product-id="${item.productId}" style="padding:0.4rem 1rem; margin-left:0.5rem;">删除</button>
+            </div>
+          </div>
+        `).join('');
+        const total = cartItems.reduce((sum, i) => sum + i.product.price * i.quantity, 0);
+        html += `<div class="card" style="display:flex; justify-content:space-between; align-items:center; padding:1.5rem;"><strong style="font-size:1.2rem;">合计：</strong><span class="price" style="font-size:1.8rem;">¥${total}</span></div>`;
+        html += `<button id="goToOrderBtn" style="width:100%; margin-top:0.5rem; padding:1rem; font-size:1.1rem;">去结算</button>`;
+      }
+      pages.cart.innerHTML = html;
+
+      document.querySelectorAll('.qty-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          const productId = parseInt(this.dataset.productId);
+          const action = this.dataset.action;
+          const item = cart.find(i => i.productId === productId);
+          if (item) {
+            if (action === 'plus') item.quantity += 1;
+            else if (action === 'minus') {
+              item.quantity -= 1;
+              if (item.quantity <= 0) cart = cart.filter(i => i.productId !== productId);
+            }
+            saveCartToStorage();
+            renderCartPage();
+          }
+        });
+      });
+
+      document.querySelectorAll('.remove-cart-item').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          const productId = parseInt(this.dataset.productId);
+          cart = cart.filter(item => item.productId !== productId);
+          saveCartToStorage();
+          renderCartPage();
+        });
+      });
+
+      const orderBtn = document.getElementById('goToOrderBtn');
+      if (orderBtn) {
+        orderBtn.addEventListener('click', () => {
+          if (cart.length === 0) {
+            alert('购物车为空');
+            return;
+          }
+          if (!currentUser) {
+            alert('请先登录后再结算');
+            showPage('login');
+            return;
+          }
+          showPage('order');
+        });
+      }
+    }
+
+    // ----------------- 提交订单页 -----------------
+    function renderOrderPage() {
+      const cartItems = cart.map(item => {
+        const product = getProductById(item.productId);
+        return { ...item, product };
+      }).filter(i => i.product);
+      const total = cartItems.reduce((sum, i) => sum + i.product.price * i.quantity, 0);
+      pages.order.innerHTML = `
+        <div style="max-width: 600px; margin: 0 auto;">
+          <h2>📋 确认订单</h2>
+          <div class="card">
+            ${cartItems.map(i => `<p style="display:flex; justify-content:space-between; padding:0.5rem 0; border-bottom:1px solid var(--border);"><span>${i.product.name} x${i.quantity}</span><span>¥${i.product.price * i.quantity}</span></p>`).join('')}
+            <p style="display:flex; justify-content:space-between; font-weight:bold; padding-top:1rem; font-size:1.2rem;"><span>总计</span><span class="price">¥${total}</span></p>
+          </div>
+          <button id="submitOrderBtn" style="width:100%; padding:1rem; font-size:1.1rem;">提交订单</button>
+        </div>
+      `;
+      document.getElementById('submitOrderBtn').addEventListener('click', () => {
+        cart = [];
+        saveCartToStorage();
+        showPage('checkout');
+      });
+    }
+
+    // ----------------- 结算成功页 -----------------
+    function renderCheckoutPage() {
+      const orderNumber = 'ORD' + Date.now().toString().slice(-8);
+      pages.checkout.innerHTML = `
+        <div style="max-width: 500px; margin: 0 auto; text-align:center;">
+          <h2>✅ 结算成功</h2>
+          <div class="card">
+            <div style="font-size:5rem; margin:1rem 0;">🎉</div>
+            <p style="font-size:1.2rem; font-weight:bold; margin-bottom:1rem;">模拟支付已完成</p>
+            <p style="margin-bottom:0.5rem;">订单号：${orderNumber}</p>
+            <p style="color:gray;">感谢您的购买，商品即将发货</p>
+          </div>
+          <button id="backHomeFromCheckout" style="width:100%; margin-top:1rem; padding:1rem; font-size:1.1rem;">返回首页</button>
+        </div>
+      `;
+      document.getElementById('backHomeFromCheckout').addEventListener('click', () => showPage('home'));
+    }
+
+    // ----------------- 个人中心 -----------------
+    function renderProfilePage() {
+      if (!currentUser) {
+        showPage('login');
+        return;
+      }
+      pages.profile.innerHTML = `
+        <div style="max-width: 500px; margin: 0 auto;">
+          <h2>👤 个人中心</h2>
+          <div class="card">
+            <p style="font-size:1.1rem; margin-bottom:1rem;"><strong>用户名：</strong>${currentUser.username}</p>
+            <p style="font-size:1.1rem; margin-bottom:1.5rem;"><strong>邮箱：</strong>${currentUser.email || '未绑定'}</p>
+            <button id="logoutBtn" class="secondary" style="width:100%; padding:0.8rem;">退出登录</button>
+          </div>
+          <div style="margin-top:3rem; text-align:center; color:gray;">
+            <p>学号：24215220117</p>
+            <p>姓名：李松岭</p>
+          </div>
+        </div>
+      `;
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        currentUser = null;
+        saveUserToStorage();
+        showPage('home');
+      });
+    }
+
+    // ========== 底部导航 ==========
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        const targetPage = this.dataset.page;
+        if (targetPage === 'profile' && !currentUser) {
+          showPage('login');
+          return;
+        }
+        showPage(targetPage);
+      });
+    });
+
+    // ========== 初始化 ==========
+    loadFromStorage();
+    showPage('home');
+  })();
+</script>
+</body>
+</html>
